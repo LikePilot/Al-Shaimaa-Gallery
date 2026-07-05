@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al Shaimaa Gallery</title>
+    <style>
+        /* Theme Variables */
+        :root {
+            /* Default Dark Mode colors */
+            --bg-main: #121A16;        
+            --card-main: #1C2621;      
+            --primary-green: #4A6B5D;  
+            --text-title: #E6DFD3;     
+            --text-muted: #B5AFA4;     
+            --shadow-color: rgba(0,0,0,0.4);
+            --border-color: rgba(230, 223, 211, 0.1);
+        }
+
+        /* Light Mode colors (Rich Beige Primary) */
+        [data-theme="light"] {
+            --bg-main: #EADCC9;        
+            --card-main: #F4EBE1;      
+            --primary-green: #2C4A3E;  
+            --text-title: #1E2B24;     
+            --text-muted: #4A5D54;     
+            --shadow-color: rgba(44, 74, 62, 0.12);
+            --border-color: rgba(44, 74, 62, 0.15);
+        }
+
+        /* Global Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-title);
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Top Action Bar */
+        .top-nav {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .nav-btn {
+            background-color: transparent;
+            color: var(--text-title);
+            border: 1px solid var(--primary-green);
+            padding: 10px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--primary-green);
+            color: var(--bg-main);
+            box-shadow: 0 0 15px rgba(74, 107, 93, 0.3);
+        }
+
+        .theme-circle-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--primary-green);
+            background-color: transparent;
+            color: var(--text-title);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .theme-circle-btn:hover {
+            background-color: var(--primary-green);
+            color: var(--bg-main);
+            transform: scale(1.05);
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background-color: var(--card-main);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            color: var(--text-title);
+        }
+
+        header p {
+            font-style: italic;
+            color: var(--primary-green);
+        }
+
+        /* Portfolio Grid */
+        .portfolio-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 10px;
+        }
+
+        .photo-card {
+            background-color: var(--card-main);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(74, 107, 93, 0.25);
+            border-color: var(--primary-green);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-info {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .photo-info h3 {
+            color: var(--text-title);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(10, 15, 13, 0.85);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        [data-theme="light"] .modal {
+            background-color: rgba(44, 74, 62, 0.7);
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            color: var(--text-title);
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 10;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: var(--primary-green);
+        }
+
+        .photo-modal-content {
+            background-color: var(--card-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            max-width: 900px;
+            width: 90%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 30px var(--shadow-color);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-left {
+            width: 100%;
+            height: 500px;
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #modal-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-right {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: left;
+        }
+
+        #modal-title {
+            color: var(--text-title);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 2px solid var(--primary-green);
+            padding-bottom: 10px;
+        }
+
+        #modal-desc {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        .socials-modal-content {
+            background-color: var(--card-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            max-width: 450px;
+            width: 90%;
+            padding: 40px 30px;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 5px 30px var(--shadow-color);
+            animation: slideUp 0.3s ease;
+        }
+
+        .socials-modal-content h2 {
+            color: var(--text-title);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        .social-links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .social-link-item {
+            background-color: rgba(74, 107, 93, 0.1);
+            color: var(--text-title);
+            border: 1px solid rgba(74, 107, 93, 0.2);
+            padding: 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: block;
+        }
+
+        .social-link-item:hover {
+            background-color: var(--primary-green);
+            color: var(--bg-main);
+            border-color: var(--primary-green);
+            transform: scale(1.02);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); }
+            to { transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav {
+                position: static;
+                display: flex;
+                justify-content: center;
+                margin: 0 auto 20px auto;
+                width: fit-content;
+            }
+            .photo-modal-content {
+                grid-template-columns: 1fr;
+            }
+            .modal-left {
+                height: 300px;
+            }
+            .modal-right {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <button class="theme-circle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme">☀️</button>
+        <button class="nav-btn" onclick="openSocialsModal()">Socials</button>
+    </div>
+
+    <header>
+        <h1>Al Shaimaa Gallery</h1>
+        <p>Capturing moments in shadows and light</p>
+    </header>
+
+    <div class="portfolio-container">
+
+        <div class="photo-card" onclick="openPhotoModal(this)">
+            <img src="Shemo's photograph 1.jpeg" alt="Shemo's Photograph 1">
+            <div class="photo-info">
+                <h3>Shemo's Photograph 1</h3>
+            </div>
+            <p style="display:none;" class="full-desc">Description for your first photograph goes here.</p>
+        </div>
+
+        <div class="photo-card" onclick="openPhotoModal(this)">
+            <img src="Shemo's photograph 2.jpeg" alt="Shemo's Photograph 2">
+            <div class="photo-info">
+                <h3>Shemo's Photograph 2</h3>
+            </div>
+            <p style="display:none;" class="full-desc">Description for your second photograph goes here.</p>
+        </div>
+
+        <div class="photo-card" onclick="openPhotoModal(this)">
+            <img src="Shemo's photograph 3.jpeg" alt="Shemo's Photograph 3">
+            <div class="photo-info">
+                <h3>Shemo's Photograph 3</h3>
+            </div>
+            <p style="display:none;" class="full-desc">Description for your third photograph goes here.</p>
+        </div>
+
+        <div class="photo-card" onclick="openPhotoModal(this)">
+            <img src="Shemo's photograph 4.jpeg" alt="Shemo's Photograph 4">
+            <div class="photo-info">
+                <h3>Shemo's Photograph 4</h3>
+            </div>
+            <p style="display:none;" class="full-desc">Description for your fourth photograph goes here.</p>
+        </div>
+
+        <div class="photo-card" onclick="openPhotoModal(this)">
+            <img src="Shemo's photograph 5.jpeg" alt="Shemo's Photograph 5">
+            <div class="photo-info">
+                <h3>Shemo's Photograph 5</h3>
+            </div>
+            <p style="display:none;" class="full-desc">Description for your fifth photograph goes here.</p>
+        </div>
+
+        <div class="photo-card" onclick="openPhotoModal(this)">
+            <img src="Shemo's photograph 6.jpeg" alt="Shemo's Photograph 6">
+            <div class="photo-info">
+                <h3>Shemo's Photograph 6</h3>
+            </div>
+            <p style="display:none;" class="full-desc">Description for your sixth photograph goes here.</p>
+        </div>
+
+        <div class="photo-card" onclick="openPhotoModal(this)">
+            <img src="Shemo's photograph 7.jpeg" alt="Shemo's Photograph 7">
+            <div class="photo-info">
+                <h3>Shemo's Photograph 7</h3>
+            </div>
+            <p style="display:none;" class="full-desc">Description for your seventh photograph goes here.</p>
+        </div>
+
+        <div class="photo-card" onclick="openPhotoModal(this)">
+            <img src="Shemo's photograph 8.jpeg" alt="Shemo's Photograph 8">
+            <div class="photo-info">
+                <h3>Shemo's Photograph 8</h3>
+            </div>
+            <p style="display:none;" class="full-desc">Description for your eighth photograph goes here.</p>
+        </div>
+
+    </div>
+
+    <div id="photoModal" class="modal" onclick="closeAllModals()">
+        <div class="photo-modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeAllModals()">&times;</span>
+            <div class="modal-left">
+                <img id="modal-img" src="" alt="">
+            </div>
+            <div class="modal-right">
+                <h2 id="modal-title"></h2>
+                <p id="modal-desc"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="socialsModal" class="modal" onclick="closeAllModals()">
+        <div class="socials-modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeAllModals()">&times;</span>
+            <h2>Follow me on</h2>
+            <div class="social-links-list">
+                <a href="https://www.instagram.com/shemofadl?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" class="social-link-item">Instagram</a>
+                <a href="https://www.behance.net/hamaafadl" target="_blank" class="social-link-item">Behance</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const themeButton = document.getElementById('theme-toggle-btn');
+            
+            if (currentTheme === 'light') {
+                document.documentElement.removeAttribute('data-theme');
+                themeButton.innerText = "☀️";
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+                themeButton.innerText = "🌙";
+            }
+        }
+
+        function openPhotoModal(element) {
+            const imgSrc = element.querySelector('img').src;
+            const title = element.querySelector('h3').innerText;
+            const description = element.querySelector('.full-desc').innerText;
+
+            document.getElementById('modal-img').src = imgSrc;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = description;
+
+            document.getElementById('photoModal').classList.add('show');
+        }
+
+        function openSocialsModal() {
+            document.getElementById('socialsModal').classList.add('show');
+        }
+
+        function closeAllModals() {
+            document.getElementById('photoModal').classList.remove('show');
+            document.getElementById('socialsModal').classList.remove('show');
+        }
+    </script>
+
+</body>
+</html>
